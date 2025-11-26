@@ -1,0 +1,45 @@
+_content = """{% extends "base.html" %}
+
+{% block title %}Alert History - System Monitor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Alert History</h2>
+    <a href="{{ url_for('export_alerts') }}" class="btn btn-primary">
+        <i class="fas fa-download"></i> Export to CSV
+    </a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Timestamp</th>
+                <th>Metric</th>
+                <th>Level</th>
+                <th>Threshold</th>
+                <th>Actual Value</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alert in alerts %}
+            <tr class="alert-row-{{ alert.level }} {% if alert.is_cleared %}cleared{% endif %}">
+                <td>{{ alert.id }}</td>
+                <td>{{ alert.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>{{ alert.metric | replace('_', ' ') | title }}</td>
+                <td><span class="badge badge-{{ alert.level }}">{{ alert.level | title }}</span></td>
+                <td>> {{ alert.threshold_value | round(2) }}</td>
+                <td>{{ alert.current_value | round(2) }}</td>
+                <td>{{ 'Cleared' if alert.is_cleared else 'Active' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center;">No alerts have been recorded.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}"""

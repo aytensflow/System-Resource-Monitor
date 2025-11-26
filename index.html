@@ -1,0 +1,122 @@
+_content = """{% extends "base.html" %}
+
+{% block title %}Dashboard - System Monitor{% endblock %}
+
+{% block head %}
+<script>
+    // Global variable to hold the monitoring status
+    let monitoringEnabled = {{ monitoring_enabled | tojson }};
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>Real-Time System Dashboard</h2>
+    <div class="status-indicator-group">
+        <div id="monitoring-status" class="status-indicator {{ 'status-green' if monitoring_enabled else 'status-red' }}">
+            Monitoring: <span id="monitoring-text">{{ 'Active' if monitoring_enabled else 'Inactive' }}</span>
+        </div>
+        <button id="control-monitoring-btn" class="btn btn-{{ 'danger' if monitoring_enabled else 'success' }}">
+            {{ 'Stop Monitoring' if monitoring_enabled else 'Start Monitoring' }}
+        </button>
+    </div>
+</div>
+
+{% if active_alerts %}
+<div id="alert-banner" class="alert-banner alert-{{ 'critical' if has_critical_alert else 'warning' }}">
+    <i class="fas fa-exclamation-triangle"></i>
+    <strong>{{ active_alerts | length }} Active Alert{{ 's' if active_alerts | length > 1 else '' }}:</strong>
+    {% for alert in active_alerts %}
+        <span class="alert-item">{{ alert.metric | replace('_', ' ') | title }} is {{ alert.level }} ({{ alert.current_value | round(2) }}% > {{ alert.threshold_value | round(2) }}%)</span>
+    {% endfor %}
+    <form method="POST" action="{{ url_for('clear_alerts') }}" style="display: inline;">
+        <button type="submit" class="btn btn-sm btn-clear">Clear Alerts</button>
+    </form>
+</div>
+{% endif %}
+
+<section class="system-info-section card-grid">
+    <div class="card system-info-card">
+        <h3>System Information</h3>
+        <p><strong>OS:</strong> {{ system_info.os }} ({{ system_info.os_version }})</p>
+        <p><strong>Architecture:</strong> {{ system_info.architecture }}</p>
+        <p><strong>Processor:</strong> {{ system_info.processor }}</p>
+        <p><strong>Cores/Threads:</strong> {{ system_info.cpu_cores }} / {{ system_info.cpu_threads }}</p>
+        <p><strong>Total RAM:</strong> {{ system_info.total_ram }} GB</p>
+        <p><strong>Boot Time:</strong> {{ system_info.boot_time }}</p>
+        <p><strong>Hostname:</strong> {{ system_info.hostname }}</p>
+    </div>
+</section>
+
+<section class="metrics-section card-grid">
+    <div class="card metric-card" id="cpu-card">
+        <i class="fas fa-microchip icon-cpu"></i>
+        <h4>CPU Usage</h4>
+        <p class="metric-value" id="cpu-value">--</p>
+        <div class="status-indicator" id="cpu-status">--</div>
+    </div>
+    <div class="card metric-card" id="memory-card">
+        <i class="fas fa-memory icon-memory"></i>
+        <h4>Memory Usage</h4>
+        <p class="metric-value" id="memory-value">--</p>
+        <div class="status-indicator" id="memory-status">--</div>
+    </div>
+    <div class="card metric-card" id="disk-card">
+        <i class="fas fa-hdd icon-disk"></i>
+        <h4>Disk Usage</h4>
+        <p class="metric-value" id="disk-value">--</p>
+        <div class="status-indicator" id="disk-status">--</div>
+    </div>
+    <div class="card metric-card" id="temp-card">
+        <i class="fas fa-thermometer-half icon-temp"></i>
+        <h4>Core Temp</h4>
+        <p class="metric-value" id="temp-value">--</p>
+        <div class="status-indicator" id="temp-status">--</div>
+    </div>
+    <div class="card metric-card" id="process-card">
+        <i class="fas fa-tasks icon-process"></i>
+        <h4>Running Processes</h4>
+        <p class="metric-value" id="process-value">--</p>
+        <div class="status-indicator" id="process-status">--</div>
+    </div>
+    <div class="card metric-card network-card">
+        <i class="fas fa-network-wired icon-network"></i>
+        <h4>Network Rate</h4>
+        <p class="metric-label">Up:</p>
+        <p class="metric-value" id="net-sent-value">--</p>
+        <p class="metric-label">Down:</p>
+        <p class="metric-value" id="net-recv-value">--</p>
+    </div>
+</section>
+
+<section class="graphs-section card-grid">
+    <div class="card graph-card">
+        <h3>CPU Usage (%)</h3>
+        <canvas id="cpuChart"></canvas>
+    </div>
+    <div class="card graph-card">
+        <h3>Memory Usage (%)</h3>
+        <canvas id="memoryChart"></canvas>
+    </div>
+    <div class="card graph-card">
+        <h3>Disk Usage (%)</h3>
+        <canvas id="diskChart"></canvas>
+    </div>
+    <div class="card graph-card">
+        <h3>Network Rate (Bytes/s)</h3>
+        <canvas id="networkChart"></canvas>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Initialize charts and start update loop in script.js
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof initCharts === 'function') {
+            initCharts();
+            startUpdateLoop();
+        }
+    });
+</script>
+{% endblock %}"""

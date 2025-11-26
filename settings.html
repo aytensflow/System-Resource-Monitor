@@ -1,0 +1,52 @@
+_content = """{% extends "base.html" %}
+
+{% block title %}Settings - System Monitor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>System Configuration</h2>
+</div>
+
+<div class="card">
+    <h3>Monitoring Control</h3>
+    <form id="monitoring-control-form" action="{{ url_for('settings') }}" method="POST">
+        <div class="form-group">
+            <label for="monitoring_status">Monitoring Status:</label>
+            <select name="monitoring_status" id="monitoring_status" class="form-control">
+                <option value="enabled" {% if monitoring_enabled %}selected{% endif %}>Enabled</option>
+                <option value="disabled" {% if not monitoring_enabled %}selected{% endif %}>Disabled</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Monitoring Status</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Alert Thresholds (%)</h3>
+    <form action="{{ url_for('settings') }}" method="POST">
+        <table class="table settings-table">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Warning Threshold (%)</th>
+                    <th>Critical Threshold (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for config in config_list %}
+                <tr>
+                    <td>{{ config.metric | replace('_', ' ') | title }}</td>
+                    <td>
+                        <input type="number" step="0.1" min="0" max="100" name="{{ config.metric }}_warning" value="{{ config.warning_threshold }}" class="form-control" required>
+                    </td>
+                    <td>
+                        <input type="number" step="0.1" min="0" max="100" name="{{ config.metric }}_critical" value="{{ config.critical_threshold }}" class="form-control" required>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <button type="submit" class="btn btn-success">Save Thresholds</button>
+    </form>
+</div>
+{% endblock %}"""
